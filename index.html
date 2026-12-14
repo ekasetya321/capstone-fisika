@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Capstone Quest Fisika XII</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root{--tinta:#17153b;--kertas:#f3f5fb;--ungu:#4b3fd1;--kuning:#ffc93c;--hijau:#137a4f;--merah:#b3342d;--kartu:#fff;--aksen:#4b3fd1;--kepala:#17153b}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--tinta:#eeedfb;--kertas:#111024;--kartu:#1d1b36;--aksen:#b7b0ff;--merah:#ff8a80}}
+  :root[data-theme="dark"]{color-scheme:dark;--tinta:#eeedfb;--kertas:#111024;--kartu:#1d1b36;--aksen:#b7b0ff;--merah:#ff8a80}
+  :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  [hidden]{display:none!important}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--kertas);color:var(--tinta);font:16px/1.55 system-ui,sans-serif}
+  header{background:var(--kepala);color:#fff;padding:32px 20px}
+  header div,main{max-width:760px;margin:auto}
+  h1{margin:0;font-size:2rem;line-height:1.15}
+  ol{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:20px 0 0;list-style-position:inside}
+  li{flex:1 1 150px;border-top:4px solid #555080;padding-top:6px;font-size:.85rem}
+  li.kini{border-color:var(--kuning);color:var(--kuning)}
+  main{padding:20px}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  button{font:inherit;border:2px solid var(--ungu);background:var(--kartu);color:var(--aksen);border-radius:8px;padding:8px 14px;cursor:pointer}
+  button.utama,nav button[aria-pressed=true]{background:var(--ungu);color:#fff}
+  input,select,textarea{background:var(--kartu);color:var(--tinta);width:100%;font:inherit;padding:9px;margin-top:4px;border:1px solid #aab;border-radius:6px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  label{display:block;margin-top:12px;font-weight:600}
+  section{display:none}section.aktif{display:block}
+  .baris{display:flex;gap:12px;background:var(--kartu);padding:12px;border-radius:8px;margin-top:8px;align-items:flex-start}
+  .kotak{flex:none;width:28px;height:28px;border:2px solid #99a;border-radius:6px;text-align:center;font-weight:700}
+  .ACC .kotak{background:var(--hijau);border-color:var(--hijau);color:#fff}
+  .Revisi .kotak{border-color:var(--merah);color:var(--merah)}
+  .isi{flex:1;min-width:0;overflow-wrap:anywhere}
+  #pesan{font-weight:600;min-height:1.5em;color:var(--aksen)}
+  #pesan.error{color:var(--merah)}
+  #pesan.sukses{color:var(--hijau)}
+  .aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .info-kata{display:block;margin-top:4px;font-size:.875rem}
+  .info-kata.ok{color:var(--hijau);font-weight:600}
+  .info-kata.kurang{color:var(--merah)}
+  .bar-alat{display:flex;gap:8px;align-items:flex-end}
+  .bar-alat label{flex:1;margin-top:0}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>The Physics Behind Pop Culture</h1>
+  <p>Capstone Quest Fisika Kelas XII. Kirim proposalmu, tunggu centang ACC, lalu lanjut ke quest berikutnya.</p>
+  <ol>
+    <li class="kini">Proposal<br>15–18 Des 2026</li>
+    <li>Draf & fact-checking<br>6–20 Jan 2027</li>
+    <li>Window Shopping<br>21–23 Jan 2027</li>
+    <li>Publikasi Reuni Akbar<br>Minggu ke-4 Jan 2027</li>
+  </ol>
+</div></header>
+<main>
+  <nav>
+    <button type="button" data-t="kirim" aria-pressed="true">Kirim proposal</button>
+    <button type="button" data-t="status">Status proposal</button>
+    <button type="button" data-t="guru">Ruang guru</button>
+  </nav>
+  <p id="pesan" role="status"></p>
+
+  <section id="kirim" class="aktif"><form id="form" novalidate>
+    <label>Kelas<select name="kelas" required><option value="">Pilih kelas</option><option>XII-A</option><option>XII-B</option></select></label>
+    <label>Nama lengkap<input name="nama" required placeholder="Contoh: Budi Santoso"></label>
+    <label>Usulan judul<input name="judul" required placeholder="Contoh: Analisis Gaya Gravitasi di Film Interstellar"></label>
+    <label>Judul karya budaya populer<input name="karya" required placeholder="Contoh: Film Interstellar (2014)"></label>
+    <label>Bab/topik Fisika<select name="bab">
+      <option>Radiasi Elektromagnetik & Fisika Kuantum</option>
+      <option>Fisika Inti & Radioaktivitas</option>
+      <option>Teori Relativitas</option>
+    </select></label>
+    <label>Isi proposal (50–100 kata)<textarea name="isi" rows="8" maxlength="3000" required placeholder="Jelaskan adegan yang dikaji dan konsep fisika yang akan dipakai (minimal 50 kata, maksimal 100 kata)."></textarea></label>
+    <small id="hitung" class="info-kata" aria-live="polite"></small>
+    <p><button type="submit" class="utama" id="tombol">Kirim proposal</button></p>
+  </form></section>
+
+  <section id="status">
+    <div class="bar-alat">
+      <label>Tampilkan kelas<select id="saring"><option value="">Semua</option><option>XII-A</option><option>XII-B</option></select></label>
+      <button type="button" id="muatUlang">↻ Muat ulang</button>
+    </div>
+    <div id="papan"></div>
+  </section>
+
+  <section id="guru">
+    <form id="login">
+      <label>Username<input id="userGuru" autocomplete="username" required></label>
+      <label>PIN<input type="password" id="pinGuru" autocomplete="current-password" required></label>
+      <p><button type="submit" class="utama">Masuk</button></p>
+    </form>
+    <div class="aksi">
+      <button type="button" id="muatUlangGuru" hidden>↻ Muat ulang data</button>
+      <button type="button" id="keluar" hidden>Keluar</button>
+    </div>
+    <div id="daftar"></div>
+  </section>
+</main>
+<script>
+// TEMPEL URL WEB APP GOOGLE APPS SCRIPT DI BAWAH INI:
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhRsBekiV5IkpythVinDjo88vhI3af5uanzoXx64HXeYLphXcpj0yYHaV3TpZQEX_rXA/exec';
+
+const $ = id => document.getElementById(id);
+const pesan = (t, tipe = '') => {
+  const p = $('pesan');
+  p.textContent = t;
+  p.className = tipe;
+};
+const el = (tag, teks, kelas) => {
+  const e = document.createElement(tag);
+  if (teks) e.textContent = teks;
+  if (kelas) e.className = kelas;
+  return e;
+};
+
+let masuk = false;
+let kredensial = { user: '', pin: '' };
+let daftarProposal = [];
+
+const idDari = (kelas, nama) => (kelas + '_' + nama.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')).slice(0, 150);
+
+// Mengambil data terbaru dari Google Sheets
+async function ambilData(tampilkanLoading = true) {
+  if (!SCRIPT_URL.startsWith('http')) {
+    return pesan('URL Google Apps Script belum dipasang di kode HTML.', 'error');
+  }
+  if (tampilkanLoading) pesan('Memuat data dari server...');
+  try {
+    const res = await fetch(SCRIPT_URL);
+    const json = await res.json();
+    if (json.status === 'ok') {
+      daftarProposal = json.data.map(item => {
+        const statusAsli = item.status || 'Menunggu';
+        const basi = statusAsli === 'Revisi' && String(item.versi) !== String(item.waktu);
+        return {
+          ...item,
+          status: basi ? 'Menunggu' : statusAsli,
+          catatan: basi ? '' : (item.catatan || '')
+        };
+      }).sort((a, b) => Number(a.waktu) - Number(b.waktu));
+      gambar();
+      if (tampilkanLoading) pesan('');
+    } else {
+      pesan('Gagal memuat data: ' + json.message, 'error');
+    }
+  } catch (err) {
+    pesan('Tidak dapat terhubung ke Google Sheets. Periksa koneksi internet.', 'error');
+  }
+}
+
+function kartu(d, rincian) {
+  const k = el('div', '', 'baris ' + d.status), isi = el('div', '', 'isi');
+  k.append(el('span', d.status === 'ACC' ? '✓' : d.status === 'Revisi' ? '!' : '', 'kotak'), isi);
+  isi.append(
+    el('strong', d.nama + ', ' + d.kelas),
+    el('div', d.judul),
+    el('small', d.status === 'ACC' ? 'ACC Topik, Quest 2 terbuka' : d.status === 'Revisi' ? 'Perlu revisi' : 'Menunggu pemeriksaan')
+  );
+  rincian.forEach(t => isi.append(el('div', t)));
+  return k;
+}
+
+function gambarPapan() {
+  const k = $('saring').value;
+  const r = daftarProposal.filter(d => !k || d.kelas === k);
+  $('papan').replaceChildren(...r.map(d => kartu(d, d.status === 'Revisi' && d.catatan ? ['Catatan guru: ' + d.catatan] : [])));
+  if (!r.length) $('papan').textContent = 'Belum ada proposal.';
+}
+
+const draf = {};
+function gambarGuru() {
+  if (!masuk) return $('daftar').replaceChildren();
+  const fokus = document.activeElement?.dataset?.id;
+  $('daftar').replaceChildren(...daftarProposal.map(d => {
+    const k = kartu(d, [d.karya + ' (' + d.bab + ')', d.isi]), isi = k.querySelector('.isi');
+    isi.lastChild.style.whiteSpace = 'pre-wrap';
+    const cat = el('textarea');
+    cat.dataset.id = d.id;
+    cat.value = draf[d.id] ?? d.catatan;
+    cat.placeholder = 'Catatan revisi (terlihat oleh murid)';
+    cat.oninput = () => draf[d.id] = cat.value;
+
+    const aksi = el('div', '', 'aksi');
+    [['ACC', '✓ ACC'], ['Revisi', 'Minta revisi'], ['Menunggu', 'Batalkan']].forEach(([s, t]) => {
+      const b = el('button', t);
+      b.type = 'button';
+      b.onclick = async () => {
+        b.disabled = true;
+        pesan('Menyimpan keputusan untuk ' + d.nama + '...');
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'review',
+              user: kredensial.user,
+              pin: kredensial.pin,
+              id: d.id,
+              status: s,
+              catatan: cat.value
+            })
+          });
+          const json = await res.json();
+          if (json.status === 'ok') {
+            delete draf[d.id];
+            await ambilData(false);
+            pesan('Status ' + d.nama + ' tersimpan di Google Sheets.', 'sukses');
+          } else {
+            pesan('Gagal: ' + json.message, 'error');
+          }
+        } catch (err) {
+          pesan('Gagal menyimpan ke server.', 'error');
+        }
+        b.disabled = false;
+      };
+      aksi.append(b);
+    });
+    isi.append(cat, aksi);
+    return k;
+  }));
+  if (fokus) document.querySelector('textarea[data-id="' + fokus + '"]')?.focus();
+}
+
+const gambar = () => { gambarPapan(); gambarGuru(); };
+
+// Navigasi tab
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('aktif', s.id === b.dataset.t));
+  pesan('');
+  if (b.dataset.t === 'status' || (b.dataset.t === 'guru' && masuk)) {
+    ambilData(true);
+  }
+});
+$('saring').onchange = gambarPapan;
+$('muatUlang').onclick = () => ambilData(true);
+$('muatUlangGuru').onclick = () => ambilData(true);
+
+// Penghitung kata real-time
+const kolomIsi = $('form').elements.isi;
+const hitungKata = teks => teks.trim().split(/\s+/).filter(Boolean).length;
+
+kolomIsi.oninput = () => {
+  const n = hitungKata(kolomIsi.value);
+  const info = $('hitung');
+  info.textContent = `${n} kata (wajib 50–100 kata)`;
+  info.className = 'info-kata ' + (n >= 50 && n <= 100 ? 'ok' : 'kurang');
+};
+$('form').onreset = () => setTimeout(kolomIsi.oninput, 0);
+kolomIsi.oninput();
+
+// Pengiriman proposal ke Google Sheets
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  if (!SCRIPT_URL.startsWith('http')) {
+    return pesan('URL Google Apps Script belum diatur oleh guru.', 'error');
+  }
+
+  const d = Object.fromEntries(new FormData($('form')));
+  const jumlahKata = hitungKata(d.isi);
+
+  if (!d.kelas) return pesan('Pilih kelas terlebih dahulu.', 'error');
+  if (!d.nama.trim()) return pesan('Isi nama lengkap.', 'error');
+  if (!d.judul.trim()) return pesan('Isi usulan judul.', 'error');
+  if (!d.karya.trim()) return pesan('Isi judul karya budaya populer.', 'error');
+  if (jumlahKata < 50 || jumlahKata > 100) {
+    kolomIsi.focus();
+    return pesan(`Isi proposal saat ini ${jumlahKata} kata. Harus antara 50–100 kata.`, 'error');
+  }
+
+  const id = idDari(d.kelas, d.nama);
+  const sudahAda = daftarProposal.find(x => x.id === id);
+  if (sudahAda?.status === 'ACC') {
+    return pesan('Proposal atas nama ini sudah di-ACC dan tidak bisa diubah.', 'error');
+  }
+
+  $('tombol').disabled = true;
+  pesan('Mengirim proposal ke database...');
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'submit',
+        id,
+        kelas: d.kelas,
+        nama: d.nama.trim(),
+        judul: d.judul.trim(),
+        karya: d.karya.trim(),
+        bab: d.bab,
+        isi: d.isi.trim()
+      })
+    });
+    const json = await res.json();
+    if (json.status === 'ok') {
+      $('form').reset();
+      await ambilData(false);
+      pesan('Proposal berhasil terkirim! Cek tab "Status proposal".', 'sukses');
+    } else {
+      pesan(json.message || 'Gagal mengirim proposal.', 'error');
+    }
+  } catch (err) {
+    pesan('Terjadi kesalahan jaringan saat mengirim proposal.', 'error');
+  }
+  $('tombol').disabled = false;
+};
+
+// Login Ruang Guru
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const u = $('userGuru').value.trim();
+  const p = $('pinGuru').value;
+  if (u !== 'eka.setya321' || p !== '123456') {
+    return pesan('Username atau PIN salah.', 'error');
+  }
+  masuk = true;
+  kredensial = { user: u, pin: p };
+  $('pinGuru').value = '';
+  $('login').hidden = true;
+  $('keluar').hidden = false;
+  $('muatUlangGuru').hidden = false;
+  pesan('Berhasil masuk ke Ruang Guru.', 'sukses');
+  await ambilData(true);
+};
+
+$('keluar').onclick = () => {
+  masuk = false;
+  kredensial = { user: '', pin: '' };
+  $('login').hidden = false;
+  $('keluar').hidden = true;
+  $('muatUlangGuru').hidden = true;
+  pesan('');
+  gambarGuru();
+};
+
+// Muat data otomatis saat halaman pertama kali dibuka
+ambilData(false);
+</script>
+</body>
+</html>
