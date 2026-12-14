@@ -31,6 +31,7 @@
   .ACC .kotak{background:var(--hijau);border-color:var(--hijau);color:#fff}
   .Revisi .kotak{border-color:var(--merah);color:var(--merah)}
   .isi{flex:1;min-width:0;overflow-wrap:anywhere}
+  .catatan-guru{margin-top:8px;padding:8px 10px;border-left:3px solid var(--ungu);background:rgba(75,63,209,.08);border-radius:4px;white-space:pre-wrap}
   #pesan{font-weight:600;min-height:1.5em;color:var(--aksen)}
   #pesan.error{color:var(--merah)}
   #pesan.sukses{color:var(--hijau)}
@@ -98,7 +99,6 @@
   </section>
 </main>
 <script>
-// TEMPEL URL WEB APP GOOGLE APPS SCRIPT DI BAWAH INI:
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhRsBekiV5IkpythVinDjo88vhI3af5uanzoXx64HXeYLphXcpj0yYHaV3TpZQEX_rXA/exec';
 
 const $ = id => document.getElementById(id);
@@ -131,12 +131,17 @@ async function ambilData(tampilkanLoading = true) {
     const json = await res.json();
     if (json.status === 'ok') {
       daftarProposal = json.data.map(item => {
-        const statusAsli = item.status || 'Menunggu';
-        const basi = statusAsli === 'Revisi' && String(item.versi) !== String(item.waktu);
+        const statusAsli = String(item.status || 'Menunggu').trim();
+        const catatanAsli = String(item.catatan || '').trim();
+        const waktuNum = Number(item.waktu) || 0;
+        const versiNum = Number(item.versi) || 0;
+        // Hanya dianggap pengiriman ulang baru jika waktu kirim lebih besar dari versi review
+        const basi = statusAsli === 'Revisi' && versiNum > 0 && waktuNum > versiNum;
+
         return {
           ...item,
           status: basi ? 'Menunggu' : statusAsli,
-          catatan: basi ? '' : (item.catatan || '')
+          catatan: basi ? '' : catatanAsli
         };
       }).sort((a, b) => Number(a.waktu) - Number(b.waktu));
       gambar();
@@ -157,14 +162,18 @@ function kartu(d, rincian) {
     el('div', d.judul),
     el('small', d.status === 'ACC' ? 'ACC Topik, Quest 2 terbuka' : d.status === 'Revisi' ? 'Perlu revisi' : 'Menunggu pemeriksaan')
   );
-  rincian.forEach(t => isi.append(el('div', t)));
+  rincian.forEach(t => {
+    const isCatatan = t.startsWith('Catatan guru:');
+    isi.append(el('div', t, isCatatan ? 'catatan-guru' : ''));
+  });
   return k;
 }
 
 function gambarPapan() {
   const k = $('saring').value;
   const r = daftarProposal.filter(d => !k || d.kelas === k);
-  $('papan').replaceChildren(...r.map(d => kartu(d, d.status === 'Revisi' && d.catatan ? ['Catatan guru: ' + d.catatan] : [])));
+  // Catatan guru ditampilkan di semua status jika terisi
+  $('papan').replaceChildren(...r.map(d => kartu(d, d.catatan ? ['Catatan guru: ' + d.catatan] : [])));
   if (!r.length) $('papan').textContent = 'Belum ada proposal.';
 }
 
